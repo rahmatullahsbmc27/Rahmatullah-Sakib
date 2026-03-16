@@ -13,6 +13,8 @@ import {
   MessageCircle, 
   MessageSquare,
   Facebook, 
+  Instagram,
+  Linkedin,
   TrendingUp, 
   CheckCircle2,
   ArrowUp,
@@ -35,7 +37,8 @@ import {
   FileText,
   DollarSign,
   ArrowUpRight,
-  Target
+  Target,
+  Settings2
 } from "lucide-react";
 import { 
   auth, 
@@ -57,33 +60,33 @@ const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const SERVICES = [
   {
-    title: "Meta Ads Management",
-    icon: <TrendingUp className="w-10 h-10 text-brand" />,
-    description: "Data-driven Meta (Facebook & Instagram) ad campaigns designed to maximize ROI and scale your business.",
+    title: "Voice-to-Strategy & Meta Ads Analysis",
+    icon: <Mic className="w-10 h-10 text-brand" />,
+    description: "We start with a deep analysis of your product—pricing, variants, and unique selling points—to craft a laser-focused targeting strategy. We evaluate your current Meta Ads campaign, provide a performance score (e.g., 70% or 90%), and pinpoint exactly what is working, what is failing, and how to optimize for maximum sales and ROI.",
     features: [
-      "Target Audience Research",
-      "A/B Testing & Optimization",
-      "Pixel & Conversion API Setup",
-      "Retargeting Strategies",
-      "Detailed Performance Reporting"
+      "Product & Pricing Analysis",
+      "Laser-Focused Audience Targeting",
+      "Campaign Performance Scoring",
+      "ROI & Sales Optimization",
+      "Competitor Benchmarking"
     ]
   },
   {
-    title: "Facebook Page Branding",
-    icon: <Facebook className="w-10 h-10 text-brand" />,
-    description: "Complete professional setup and aesthetic branding for your business page to build instant trust.",
+    title: "AI Video Analysis & Ad Clip Optimization",
+    icon: <VideoIcon className="w-10 h-10 text-brand" />,
+    description: "We analyze your video content using advanced AI to generate a performance score based on current market trends. We highlight exactly which elements to keep, what to remove, and what needs optimization to significantly increase your engagement and conversion rates.",
     features: [
-      "Premium Logo & Cover Design",
-      "Page SEO & Optimization",
-      "Automated Messaging Setup",
-      "Content Calendar Planning",
-      "Meta Verification Support"
+      "AI-Driven Performance Scoring",
+      "Trend-Based Content Analysis",
+      "Hook & CTA Optimization",
+      "Engagement Rate Boosting",
+      "Conversion-Focused Editing"
     ]
   },
   {
     title: "AI-Powered Creatives",
     icon: <Zap className="w-10 h-10 text-brand" />,
-    description: "Leveraging cutting-edge AI to generate high-converting ad visuals and persuasive copy.",
+    description: "Leveraging cutting-edge AI to generate high-converting ad visuals and persuasive copy that resonates with your audience.",
     features: [
       "AI Image Generation",
       "High-Impact Ad Copy",
@@ -95,7 +98,7 @@ const SERVICES = [
   {
     title: "Lead Generation Funnels",
     icon: <CheckCircle2 className="w-10 h-10 text-brand" />,
-    description: "Building end-to-end funnels that capture high-quality leads and convert them into loyal customers.",
+    description: "Building end-to-end funnels that capture high-quality leads and convert them into loyal customers through strategic automation.",
     features: [
       "Landing Page Optimization",
       "Lead Magnet Strategy",
@@ -109,22 +112,22 @@ const SERVICES = [
 const PORTFOLIO = [
   {
     id: 1,
-    title: "Ad Creative",
-    img: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1000&auto=format&fit=crop"
+    title: "Meta Ads Success",
+    img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop"
   },
   {
     id: 2,
-    title: "Page Branding",
-    img: "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?q=80&w=1000&auto=format&fit=crop"
+    title: "Social Media Branding",
+    img: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=1000&auto=format&fit=crop"
   },
   {
     id: 3,
-    title: "Marketing",
+    title: "Data-Driven Analytics",
     img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1000&auto=format&fit=crop"
   },
   {
     id: 4,
-    title: "Logo & Cover",
+    title: "Ad Creative & Video Editing",
     img: "https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=1000&auto=format&fit=crop"
   }
 ];
@@ -175,6 +178,12 @@ export default function App() {
   const [user, setUser] = useState<any>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const [selectedTag, setSelectedTag] = useState("All");
+
+  const allTags = ["All", ...Array.from(new Set(PROJECTS.flatMap(p => p.tags)))];
+  const filteredProjects = selectedTag === "All" 
+    ? PROJECTS 
+    : PROJECTS.filter(p => p.tags.includes(selectedTag));
 
   useEffect(() => {
     const observerOptions = {
@@ -208,10 +217,10 @@ export default function App() {
   const [isThinking, setIsThinking] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const [recordingTarget, setRecordingTarget] = useState<'chat' | 'tool' | null>(null);
+  const [recordingTarget, setRecordingTarget] = useState<'chat' | 'tool' | 'strategy' | null>(null);
   const mediaRecorderRef = React.useRef<MediaRecorder | null>(null);
 
-  const startRecording = async (target: 'chat' | 'tool') => {
+  const startRecording = async (target: 'chat' | 'tool' | 'strategy') => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
@@ -245,7 +254,7 @@ export default function App() {
     }
   };
 
-  const handleTranscribe = async (audioBlob: Blob, target: 'chat' | 'tool') => {
+  const handleTranscribe = async (audioBlob: Blob, target: 'chat' | 'tool' | 'strategy') => {
     setIsChatLoading(true);
     try {
       const reader = new FileReader();
@@ -253,9 +262,14 @@ export default function App() {
       reader.onloadend = async () => {
         const base64Data = (reader.result as string).split(',')[1];
         
-        const prompt = target === 'tool' 
-          ? "Transcribe this audio and determine if the user wants a Business Strategy, an Ad Optimization Report, or Ad Copy. Transform it into the requested professional output. If it's an Ad Optimization Report, include hourly metrics and budget scaling advice (Bangladeshi market context). If it's Ad Copy, provide English and Bengali versions. Talk as if you are a strategic partner who deeply understands the user's vision. Use a professional, encouraging, and collaborative tone."
-          : "Please transcribe this audio accurately. Only return the transcription text, nothing else. If there is no speech, return an empty string.";
+        let prompt = "";
+        if (target === 'strategy') {
+          prompt = "Transcribe this audio accurately. The user is describing their product and marketing campaign. Only return the transcription text.";
+        } else if (target === 'tool') {
+          prompt = "Transcribe this audio and determine if the user wants a Business Strategy, an Ad Optimization Report, or Ad Copy. Transform it into the requested professional output. If it's an Ad Optimization Report, include hourly metrics and budget scaling advice (Bangladeshi market context). If it's Ad Copy, provide English and Bengali versions. Talk as if you are a strategic partner who deeply understands the user's vision. Use a professional, encouraging, and collaborative tone.";
+        } else {
+          prompt = "Please transcribe this audio accurately. Only return the transcription text, nothing else. If there is no speech, return an empty string.";
+        }
 
         const response = await genAI.models.generateContent({
           model: "gemini-3-flash-preview",
@@ -273,6 +287,9 @@ export default function App() {
           if (text) {
             handleSendMessage(text);
           }
+        } else if (target === 'strategy') {
+          setStrategyInput(text);
+          handleAnalyzeStrategy(text);
         } else {
           setTranscription(text);
         }
@@ -290,6 +307,9 @@ export default function App() {
   const [adReport, setAdReport] = useState<string | null>(null);
   const [adCopy, setAdCopy] = useState<string | null>(null);
   const [isOptimizing, setIsOptimizing] = useState(false);
+  const [strategyInput, setStrategyInput] = useState("");
+  const [strategyAnalysis, setStrategyAnalysis] = useState<string | null>(null);
+  const [isAnalyzingStrategy, setIsAnalyzingStrategy] = useState(false);
   const [isGeneratingCopy, setIsGeneratingCopy] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoAnalysis, setVideoAnalysis] = useState("");
@@ -304,6 +324,7 @@ export default function App() {
   const [isSearching, setIsSearching] = useState(false);
   const [contactForm, setContactForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -348,6 +369,21 @@ export default function App() {
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationError(null);
+
+    // Client-side validation
+    const { name, email, message } = contactForm;
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setValidationError("Please fill in all required fields.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setValidationError("Please enter a valid email address.");
+      return;
+    }
+
     setFormStatus('submitting');
     try {
       await addDoc(collection(db, 'inquiries'), {
@@ -444,6 +480,101 @@ export default function App() {
     }
   };
 
+  const parseVisualData = (text: string) => {
+    const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/);
+    if (jsonMatch) {
+      try {
+        return JSON.parse(jsonMatch[1]);
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const VisualResult = ({ analysis, type }: { analysis: string, type: 'strategy' | 'video' }) => {
+    const data = parseVisualData(analysis);
+    const cleanMarkdown = analysis.replace(/```json\s*[\s\S]*?\s*```/, '').trim();
+
+    return (
+      <div className="space-y-8">
+        {data && type === 'strategy' && (
+          <div className="grid grid-cols-2 gap-4 sm:gap-8 mb-8">
+            <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
+              <div className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-4">Current Score</div>
+              <div className="relative h-3 bg-white/10 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${data.currentScore}%` }}
+                  className="absolute inset-0 bg-zinc-500"
+                />
+              </div>
+              <div className="mt-2 text-xl font-black text-white">{data.currentScore}%</div>
+            </div>
+            <div className="bg-brand/10 p-6 rounded-2xl border border-brand/30">
+              <div className="text-[10px] uppercase tracking-widest text-brand font-bold mb-4">Optimized Potential</div>
+              <div className="relative h-3 bg-brand/20 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${data.potentialScore}%` }}
+                  className="absolute inset-0 bg-brand shadow-[0_0_15px_rgba(204,255,0,0.5)]"
+                />
+              </div>
+              <div className="mt-2 text-xl font-black text-brand">{data.potentialScore}%</div>
+            </div>
+          </div>
+        )}
+
+        {data && type === 'video' && (
+          <div className="space-y-6 mb-8">
+            <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
+              <div className="flex justify-between items-center mb-4">
+                <div className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Viewer Retention Graph</div>
+                <div className="text-[10px] text-brand font-bold">Predicted Engagement</div>
+              </div>
+              <div className="flex items-end gap-1 h-24">
+                {data.retention && Array.isArray(data.retention) && data.retention.map((val: number, i: number) => {
+                  // Color coding: Green for high retention, Yellow for medium, Red for low (drop-off)
+                  const color = val > 70 ? '#ccff00' : val > 40 ? '#facc15' : '#ef4444';
+                  return (
+                    <motion.div 
+                      key={i}
+                      initial={{ height: 0 }}
+                      animate={{ height: `${val}%` }}
+                      style={{ backgroundColor: color }}
+                      className="flex-1 rounded-t-sm hover:opacity-80 transition-opacity relative group/bar"
+                    >
+                      <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-black text-[8px] px-1 rounded opacity-0 group-hover/bar:opacity-100 transition-opacity whitespace-nowrap">
+                        {val}%
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
+              <div className="flex justify-between items-center mb-2">
+                <div className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Hook Score</div>
+                <div className="text-lg font-black text-brand">{data.hookScore}/100</div>
+              </div>
+              <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${data.hookScore}%` }}
+                  className="h-full bg-brand"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="markdown-body prose prose-invert prose-sm max-w-none">
+          <Markdown>{cleanMarkdown}</Markdown>
+        </div>
+      </div>
+    );
+  };
+
   const handleAnalyzeVideo = async (videoFile: File) => {
     setIsVideoLoading(true);
     try {
@@ -456,7 +587,7 @@ export default function App() {
           contents: [{
             parts: [
               { inlineData: { data: base64Data, mimeType: videoFile.type } },
-              { text: "Analyze this video and provide key marketing insights." }
+              { text: "Analyze this video to determine its effectiveness as a social media ad. Provide a detailed review. CRITICAL: At the very end of your response, provide a JSON block enclosed in ```json ... ``` containing: { \"retention\": [array of 10 numbers 0-100 representing predicted viewer retention across 10 segments of the video], \"hookScore\": number 0-100 }. The retention values should reflect where users are likely to drop off (lower values) vs where they are engaged (higher values). The rest of your response should be Markdown following this structure: 1. Video Performance Score, 2. What Works Well, 3. What Needs Improvement, 4. Optimization Recommendations (provide specific editing instructions based on the retention graph and hook score)." }
             ]
           }]
         });
@@ -469,7 +600,13 @@ export default function App() {
     }
   };
 
-  const handleTTS = async (text: string) => {
+  const [isSpeaking, setIsSpeaking] = useState<number | null>(null);
+  const [ttsVoice, setTtsVoice] = useState<'Puck' | 'Charon' | 'Kore' | 'Fenrir' | 'Zephyr'>('Kore');
+  const [ttsRate, setTtsRate] = useState(1.0);
+  const [showTtsSettings, setShowTtsSettings] = useState(false);
+
+  const handleTTS = async (text: string, idx: number) => {
+    setIsSpeaking(idx);
     try {
       const response = await genAI.models.generateContent({
         model: "gemini-2.5-flash-preview-tts",
@@ -478,7 +615,7 @@ export default function App() {
           responseModalities: [Modality.AUDIO],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: 'Kore' },
+              prebuiltVoiceConfig: { voiceName: ttsVoice },
             },
           },
         },
@@ -487,10 +624,15 @@ export default function App() {
       const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
       if (base64Audio) {
         const audio = new Audio(`data:audio/mp3;base64,${base64Audio}`);
+        audio.playbackRate = ttsRate;
+        audio.onended = () => setIsSpeaking(null);
         audio.play();
+      } else {
+        setIsSpeaking(null);
       }
     } catch (error) {
       console.error("TTS failed:", error);
+      setIsSpeaking(null);
     }
   };
 
@@ -527,6 +669,27 @@ export default function App() {
       console.error("Optimization failed:", error);
     } finally {
       setIsOptimizing(false);
+    }
+  };
+
+  const handleAnalyzeStrategy = async (input?: string) => {
+    const textToAnalyze = input || strategyInput;
+    if (!textToAnalyze.trim()) return;
+
+    setIsAnalyzingStrategy(true);
+    try {
+      const response = await genAI.models.generateContent({
+        model: "gemini-3.1-pro-preview",
+        contents: [{ parts: [{ text: textToAnalyze }] }],
+        config: {
+          systemInstruction: "You are an expert Digital Marketing Strategist. Analyze the product and campaign data. CRITICAL: At the very end of your response, provide a JSON block enclosed in ```json ... ``` containing: { \"currentScore\": number 0-100, \"potentialScore\": number 0-100 }. The currentScore should reflect their current campaign's effectiveness, and potentialScore should reflect the jump they could achieve with your optimized strategy. The rest of your response should be Markdown following this structure: 1. Product Analysis, 2. Targeting Strategy, 3. Campaign Evaluation, 4. Optimization Guidelines."
+        }
+      });
+      setStrategyAnalysis(response.text || "Analysis failed.");
+    } catch (error) {
+      console.error("Strategy analysis failed:", error);
+    } finally {
+      setIsAnalyzingStrategy(false);
     }
   };
 
@@ -633,7 +796,7 @@ export default function App() {
           <a href="#" className="text-2xl font-black uppercase tracking-tighter">
             Sakib<span className="text-brand">.</span>
           </a>
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden md:flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/10">
             {[
               { id: 'services', label: 'Services' },
               { id: 'portfolio', label: 'Portfolio' },
@@ -644,16 +807,16 @@ export default function App() {
               <a 
                 key={link.id}
                 href={`#${link.id}`} 
-                className={`text-xs uppercase tracking-widest font-black transition-all relative px-4 py-2 rounded-full ${
-                  activeSection === link.id ? 'text-black' : 'text-zinc-400 hover:text-white'
+                className={`text-[10px] uppercase tracking-[0.2em] font-black transition-all relative px-6 py-2 rounded-full ${
+                  activeSection === link.id ? 'text-black' : 'text-zinc-400 hover:text-white hover:bg-white/5'
                 }`}
               >
                 <span className="relative z-10">{link.label}</span>
                 {activeSection === link.id && (
                   <motion.div 
                     layoutId="activeNavPill"
-                    className="absolute inset-0 bg-brand rounded-full shadow-[0_0_15px_rgba(204,255,0,0.3)]"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    className="absolute inset-0 bg-brand rounded-full shadow-[0_0_20px_rgba(204,255,0,0.4)]"
+                    transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                   />
                 )}
               </a>
@@ -816,38 +979,61 @@ export default function App() {
         <h2 className="text-4xl md:text-5xl font-extrabold text-center uppercase mb-16">
           Featured <span className="text-brand">Projects</span>
         </h2>
-        
-        <div className="grid md:grid-cols-3 gap-8">
-          {PROJECTS.map((project, idx) => (
-            <motion.div 
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="glass-card p-8 rounded-[32px] border border-white/5 hover:border-brand/30 transition-all group"
+
+        <div className="flex flex-wrap justify-center gap-3 mb-12">
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={`px-6 py-2 rounded-full text-[10px] uppercase tracking-widest font-black transition-all border ${
+                selectedTag === tag
+                  ? "bg-brand text-black border-brand shadow-[0_0_15px_rgba(204,255,0,0.3)]"
+                  : "bg-white/5 text-zinc-400 border-white/10 hover:border-brand/50 hover:text-white"
+              }`}
             >
-              <div className="flex justify-between items-start mb-6">
-                <div className="bg-brand/10 text-brand text-xs font-bold px-3 py-1 rounded-full">
-                  {project.client}
-                </div>
-                <div className="text-brand font-black text-xl">
-                  {project.result}
-                </div>
-              </div>
-              <h3 className="text-2xl font-bold mb-4 group-hover:text-brand transition-colors">{project.title}</h3>
-              <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
-                {project.description}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {project.tags.map((tag, tIdx) => (
-                  <span key={tIdx} className="text-[10px] uppercase tracking-widest font-bold text-zinc-500 border border-white/10 px-2 py-1 rounded">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
+              {tag}
+            </button>
           ))}
         </div>
+        
+        <motion.div 
+          layout
+          className="grid md:grid-cols-3 gap-8"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, idx) => (
+              <motion.div 
+                key={project.title}
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.3 }}
+                className="glass-card p-8 rounded-[32px] border border-white/5 hover:border-brand/30 transition-all group"
+              >
+                <div className="flex justify-between items-start mb-6">
+                  <div className="bg-brand/10 text-brand text-xs font-bold px-3 py-1 rounded-full">
+                    {project.client}
+                  </div>
+                  <div className="text-brand font-black text-xl">
+                    {project.result}
+                  </div>
+                </div>
+                <h3 className="text-2xl font-bold mb-4 group-hover:text-brand transition-colors">{project.title}</h3>
+                <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
+                  {project.description}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {project.tags.map((tag, tIdx) => (
+                    <span key={tIdx} className="text-[10px] uppercase tracking-widest font-bold text-zinc-500 border border-white/10 px-2 py-1 rounded">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </section>
 
       {/* AI Tools Section */}
@@ -1049,61 +1235,16 @@ export default function App() {
           </div>
         </div>
 
-        {/* Audio Transcription Tool */}
+        {/* AI Tools Section */}
         <div className="mt-8 grid md:grid-cols-2 gap-8">
-          <div className="glass-card p-8 rounded-[40px]">
-            <div className="flex items-center gap-3 text-brand font-black text-xl mb-4">
-              <Mic size={28} />
-              <h3>Voice-to-Strategy</h3>
-            </div>
-            <p className="text-zinc-400 text-sm mb-6">Record your marketing ideas and let Gemini transcribe them.</p>
-            <div className="flex items-center gap-4">
-              <button 
-                onClick={isRecording ? stopRecording : () => startRecording('tool')}
-                className={`p-6 rounded-full transition-all ${isRecording && recordingTarget === 'tool' ? 'bg-red-500 animate-pulse' : 'bg-brand text-black hover:scale-110'}`}
-              >
-                <Mic size={32} />
-              </button>
-              <div className="flex-1">
-                {isRecording ? (
-                  <div className="text-brand font-bold">Recording...</div>
-                ) : (
-                  <div className="flex flex-col">
-                    <div className="text-zinc-500 italic text-sm">Click to record your vision</div>
-                    {!transcription && (
-                      <button 
-                        onClick={handleGenerateSampleStrategy}
-                        className="text-brand text-xs mt-1 hover:underline text-left"
-                      >
-                        Try a sample strategy
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-            {transcription && (
-              <div className="mt-6 p-4 bg-white/5 border border-white/10 rounded-xl text-sm text-zinc-300 relative group">
-                <button 
-                  onClick={() => handleCopy(transcription, -1)}
-                  className="absolute top-2 right-2 p-2 bg-white/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:text-brand"
-                  title="Copy Strategy"
-                >
-                  {copiedIdx === -1 ? <Check size={14} /> : <Copy size={14} />}
-                </button>
-                <div className="markdown-body prose prose-invert prose-sm max-w-none">
-                  <Markdown>{transcription}</Markdown>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="glass-card p-8 rounded-[40px]">
+          <div className="glass-card p-8 rounded-[40px] border border-white/5 hover:border-brand/30 transition-all">
             <div className="flex items-center gap-3 text-brand font-black text-xl mb-4">
               <VideoIcon size={28} />
               <h3>AI Video Lab</h3>
             </div>
-            <p className="text-zinc-400 text-sm mb-6">Generate short ad clips or analyze existing videos for insights.</p>
+            <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
+              Upload your Meta Ad videos for a deep-dive analysis. We evaluate pacing, hooks, and engagement potential based on current viral trends to maximize your conversion rates.
+            </p>
             <div className="space-y-4">
               {!hasApiKey && (
                 <button 
@@ -1113,104 +1254,261 @@ export default function App() {
                   Configure Video API Key
                 </button>
               )}
-              <button 
-                onClick={() => handleGenerateVideo("A high-energy cinematic commercial for a digital marketing agency")}
-                disabled={isVideoLoading || !hasApiKey}
-                className="w-full bg-brand text-black py-3 rounded-xl font-black flex items-center justify-center gap-2 hover:scale-[1.02] transition-all disabled:opacity-50"
-              >
-                {isVideoLoading ? <Loader2 className="animate-spin" /> : <VideoIcon size={18} />}
-                Generate Ad Clip
-              </button>
-              <div className="relative">
+              
+              <div className="relative group">
                 <input 
                   type="file" 
                   accept="video/*"
                   onChange={e => e.target.files?.[0] && handleAnalyzeVideo(e.target.files[0])}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  className="absolute inset-0 opacity-0 cursor-pointer z-10"
                 />
-                <button className="w-full border border-white/10 text-white py-3 rounded-xl font-bold text-sm hover:bg-white/5 transition-all">
-                  Upload Video to Analyze
-                </button>
+                <div className="border-2 border-dashed border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center gap-4 group-hover:border-brand/50 group-hover:bg-brand/5 transition-all text-center">
+                  <div className="w-16 h-16 bg-brand/10 rounded-full flex items-center justify-center text-brand mb-2">
+                    <VideoIcon size={32} />
+                  </div>
+                  <div>
+                    <div className="text-white font-bold">Drag and Drop or Upload Video</div>
+                    <div className="text-zinc-500 text-xs mt-1">MP4, MOV, or WEBM (Max 50MB)</div>
+                  </div>
+                </div>
               </div>
+
+              <div className="flex items-center gap-4">
+                <div className="h-px flex-1 bg-white/5"></div>
+                <span className="text-[10px] uppercase tracking-widest text-zinc-600 font-bold">OR</span>
+                <div className="h-px flex-1 bg-white/5"></div>
+              </div>
+
+              <button 
+                onClick={() => handleGenerateVideo("A high-energy cinematic commercial for a digital marketing agency")}
+                disabled={isVideoLoading || !hasApiKey}
+                className="w-full bg-white/5 border border-white/10 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-white/10 transition-all disabled:opacity-50"
+              >
+                {isVideoLoading ? <Loader2 className="animate-spin" /> : <Zap size={18} />}
+                Generate Sample Ad Clip
+              </button>
             </div>
             {videoAnalysis && (
-              <div className="mt-6 p-4 bg-white/5 border border-white/10 rounded-xl text-sm text-zinc-300">
-                <div className="font-bold text-brand mb-2">Analysis:</div>
-                {videoAnalysis}
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-6 p-6 bg-black/40 border border-white/10 rounded-2xl relative group"
+              >
+                <button 
+                  onClick={() => handleCopy(videoAnalysis, -5)}
+                  className="absolute top-4 right-4 p-2 bg-white/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:text-brand"
+                >
+                  {copiedIdx === -5 ? <Check size={14} /> : <Copy size={14} />}
+                </button>
+                <VisualResult analysis={videoAnalysis} type="video" />
+              </motion.div>
             )}
+          </div>
+        </div>
+
+        {/* Strategic Campaign Analyst */}
+        <div className="mt-8">
+          <div className="glass-card p-8 md:p-12 rounded-[40px] border border-brand/20 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-8 opacity-5">
+              <TrendingUp size={200} />
+            </div>
+            
+            <div className="max-w-3xl">
+              <div className="flex items-center gap-4 text-brand font-black text-2xl md:text-3xl mb-6">
+                <BarChart3 size={40} />
+                <h3>Expert Strategy Analysis</h3>
+              </div>
+              
+              <p className="text-zinc-400 text-lg mb-8 leading-relaxed">
+                We deeply analyze your product's pricing, variants, and current Meta Ads performance to craft a laser-focused targeting strategy that scales your business profitably.
+              </p>
+
+              <div className="space-y-6">
+                <div className="relative">
+                  <textarea 
+                    value={strategyInput}
+                    onChange={e => setStrategyInput(e.target.value)}
+                    placeholder="Describe your product (pricing, features) and current campaign data..."
+                    className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-zinc-200 outline-none focus:border-brand transition-all h-40 resize-none"
+                  />
+                  <div className="absolute bottom-4 right-4 flex gap-2">
+                    <button 
+                      onClick={isRecording && recordingTarget === 'strategy' ? stopRecording : () => startRecording('strategy')}
+                      className={`p-3 rounded-xl transition-all ${isRecording && recordingTarget === 'strategy' ? 'bg-red-500 animate-pulse' : 'bg-white/10 hover:bg-white/20 text-brand'}`}
+                      title="Voice Input"
+                    >
+                      <Mic size={20} />
+                    </button>
+                  </div>
+                </div>
+
+                {!strategyInput && (
+                  <button 
+                    onClick={() => {
+                      setStrategyInput("Product: Premium Leather Wallet\nPrice: 2500 BDT\nCampaign: Facebook Conversion Ads\nResults: 50 sales, 15000 BDT spend, 2.5 ROAS\nTargeting: Men aged 25-45, interested in luxury goods.");
+                    }}
+                    className="text-brand text-xs hover:underline"
+                  >
+                    Load sample campaign data
+                  </button>
+                )}
+
+                <button 
+                  onClick={() => handleAnalyzeStrategy()}
+                  disabled={isAnalyzingStrategy || !strategyInput.trim()}
+                  className="w-full bg-brand text-black py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-3 hover:scale-[1.01] transition-all disabled:opacity-50 shadow-[0_0_30px_rgba(204,255,0,0.2)]"
+                >
+                  {isAnalyzingStrategy ? <Loader2 className="animate-spin" /> : <Zap size={24} />}
+                  Analyze Campaign Strategy
+                </button>
+              </div>
+
+              {strategyAnalysis && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }} 
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-12 p-8 bg-black/40 border border-brand/30 rounded-[32px] relative group"
+                >
+                  <button 
+                    onClick={() => handleCopy(strategyAnalysis, -4)}
+                    className="absolute top-6 right-6 p-3 bg-white/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity hover:text-brand"
+                  >
+                    {copiedIdx === -4 ? <Check size={18} /> : <Copy size={18} />}
+                  </button>
+                  <VisualResult analysis={strategyAnalysis} type="strategy" />
+                </motion.div>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
       {/* Contact Section */}
       <section id="contact" className="py-20 px-6 bg-[#0a0a0a]">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-center uppercase mb-16">
-            Get In <span className="text-brand">Touch</span>
-          </h2>
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="glass-card p-8 md:p-12 rounded-[40px]"
-          >
-            <form onSubmit={handleContactSubmit} className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-16">
+            <div>
+              <h2 className="text-4xl md:text-5xl font-extrabold uppercase mb-8">
+                Let's <span className="text-brand">Collaborate</span>
+              </h2>
+              <p className="text-zinc-400 text-lg mb-10 leading-relaxed">
+                Whether you have a question about my services, want to discuss a potential project, or just want to say hi, I'd love to hear from you. Let's build something great together.
+              </p>
+
+              <div className="space-y-6 mb-12">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-brand/10 rounded-full flex items-center justify-center text-brand">
+                    <Phone size={20} />
+                  </div>
+                  <div>
+                    <div className="text-xs uppercase tracking-widest text-zinc-500 font-bold">Call Me</div>
+                    <div className="text-white font-bold">+88 01624-227001</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-brand/10 rounded-full flex items-center justify-center text-brand">
+                    <MessageCircle size={20} />
+                  </div>
+                  <div>
+                    <div className="text-xs uppercase tracking-widest text-zinc-500 font-bold">WhatsApp</div>
+                    <div className="text-white font-bold">+88 01624-227001</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-brand/10 rounded-full flex items-center justify-center text-brand">
+                    <Facebook size={20} />
+                  </div>
+                  <div>
+                    <div className="text-xs uppercase tracking-widest text-zinc-500 font-bold">Facebook</div>
+                    <a href="https://facebook.com/sakib.marketing" target="_blank" rel="noopener noreferrer" className="text-white font-bold hover:text-brand transition-colors">fb.com/sakib.marketing</a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                {[
+                  { icon: <Facebook size={20} />, link: "https://facebook.com/sakib.marketing" },
+                  { icon: <MessageCircle size={20} />, link: "https://wa.me/8801624227001" },
+                  { icon: <Target size={20} />, link: "#" },
+                  { icon: <TrendingUp size={20} />, link: "#" }
+                ].map((social, i) => (
+                  <a 
+                    key={i} 
+                    href={social.link} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 border border-white/10 rounded-full flex items-center justify-center text-zinc-400 hover:text-brand hover:border-brand transition-all"
+                  >
+                    {social.icon}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <motion.div 
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="glass-card p-8 md:p-10 rounded-[40px]"
+            >
+              <form onSubmit={handleContactSubmit} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-bold text-zinc-400 mb-2">Name</label>
+                    <input 
+                      required
+                      type="text" 
+                      value={contactForm.name}
+                      onChange={e => setContactForm({...contactForm, name: e.target.value})}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-brand outline-none transition-colors"
+                      placeholder="Your Name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-zinc-400 mb-2">Email</label>
+                    <input 
+                      required
+                      type="email" 
+                      value={contactForm.email}
+                      onChange={e => setContactForm({...contactForm, email: e.target.value})}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-brand outline-none transition-colors"
+                      placeholder="your@email.com"
+                    />
+                  </div>
+                </div>
                 <div>
-                  <label className="block text-sm font-bold text-zinc-400 mb-2">Name</label>
+                  <label className="block text-sm font-bold text-zinc-400 mb-2">Phone</label>
                   <input 
-                    required
-                    type="text" 
-                    value={contactForm.name}
-                    onChange={e => setContactForm({...contactForm, name: e.target.value})}
+                    type="tel" 
+                    value={contactForm.phone}
+                    onChange={e => setContactForm({...contactForm, phone: e.target.value})}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-brand outline-none transition-colors"
-                    placeholder="Your Name"
+                    placeholder="+880..."
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-zinc-400 mb-2">Email</label>
-                  <input 
+                  <label className="block text-sm font-bold text-zinc-400 mb-2">Message</label>
+                  <textarea 
                     required
-                    type="email" 
-                    value={contactForm.email}
-                    onChange={e => setContactForm({...contactForm, email: e.target.value})}
+                    rows={4}
+                    value={contactForm.message}
+                    onChange={e => setContactForm({...contactForm, message: e.target.value})}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-brand outline-none transition-colors"
-                    placeholder="your@email.com"
+                    placeholder="Tell me about your project or inquiry..."
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-zinc-400 mb-2">Phone</label>
-                <input 
-                  type="tel" 
-                  value={contactForm.phone}
-                  onChange={e => setContactForm({...contactForm, phone: e.target.value})}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-brand outline-none transition-colors"
-                  placeholder="+880..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-zinc-400 mb-2">Message</label>
-                <textarea 
-                  required
-                  rows={4}
-                  value={contactForm.message}
-                  onChange={e => setContactForm({...contactForm, message: e.target.value})}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-brand outline-none transition-colors"
-                  placeholder="How can I help you?"
-                />
-              </div>
-              <button 
-                disabled={formStatus === 'submitting'}
-                className="w-full bg-brand text-black py-4 rounded-xl font-black text-lg flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
-              >
-                {formStatus === 'submitting' ? <Loader2 className="animate-spin" /> : <Send size={20} />}
-                {formStatus === 'success' ? "Message Sent!" : "Send Message"}
-              </button>
-              {formStatus === 'error' && <p className="text-red-500 text-center font-bold">Something went wrong. Please try again.</p>}
-            </form>
-          </motion.div>
+                <button 
+                  disabled={formStatus === 'submitting'}
+                  className="w-full bg-brand text-black py-4 rounded-xl font-black text-lg flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 shadow-[0_10px_30px_rgba(204,255,0,0.2)]"
+                >
+                  {formStatus === 'submitting' ? <Loader2 className="animate-spin" /> : <Send size={20} />}
+                  {formStatus === 'success' ? "Message Sent!" : "Send Message"}
+                </button>
+                {validationError && <p className="text-red-500 text-center font-bold text-sm">{validationError}</p>}
+                {formStatus === 'error' && <p className="text-red-500 text-center font-bold">Something went wrong. Please try again.</p>}
+              </form>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -1240,6 +1538,13 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button 
+                    onClick={() => setShowTtsSettings(!showTtsSettings)}
+                    className={`p-1.5 rounded-lg transition-colors ${showTtsSettings ? 'bg-black text-brand' : 'text-black/50 hover:text-black'}`}
+                    title="TTS Settings"
+                  >
+                    <Settings2 size={18} />
+                  </button>
+                  <button 
                     onClick={() => setIsThinking(!isThinking)}
                     className={`p-1.5 rounded-lg transition-colors ${isThinking ? 'bg-black text-brand' : 'text-black/50 hover:text-black'}`}
                     title="Thinking Mode"
@@ -1251,6 +1556,51 @@ export default function App() {
                   </button>
                 </div>
               </div>
+
+              <AnimatePresence>
+                {showTtsSettings && (
+                  <motion.div 
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="bg-zinc-900 border-b border-white/5 overflow-hidden"
+                  >
+                    <div className="p-4 space-y-4">
+                      <div className="flex flex-col gap-2">
+                        <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Voice Selection</label>
+                        <div className="flex flex-wrap gap-2">
+                          {(['Puck', 'Charon', 'Kore', 'Fenrir', 'Zephyr'] as const).map((v) => (
+                            <button
+                              key={v}
+                              onClick={() => setTtsVoice(v)}
+                              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+                                ttsVoice === v ? 'bg-brand text-black' : 'bg-white/5 text-zinc-400 hover:bg-white/10'
+                              }`}
+                            >
+                              {v}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex justify-between items-center">
+                          <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Speaking Rate</label>
+                          <span className="text-[10px] text-brand font-bold">{ttsRate.toFixed(1)}x</span>
+                        </div>
+                        <input 
+                          type="range" 
+                          min="0.5" 
+                          max="2.0" 
+                          step="0.1" 
+                          value={ttsRate}
+                          onChange={(e) => setTtsRate(parseFloat(e.target.value))}
+                          className="w-full accent-brand h-1 bg-white/10 rounded-lg appearance-none cursor-pointer"
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
               
               <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide">
                 {chatMessages.length === 0 && (
@@ -1285,11 +1635,12 @@ export default function App() {
                       {msg.role === 'model' && (
                         <div className="flex items-center gap-3 mt-2">
                           <button 
-                            onClick={() => handleTTS(msg.text)}
-                            className="text-brand hover:text-brand-hover transition-colors"
+                            onClick={() => handleTTS(msg.text, idx)}
+                            disabled={isSpeaking !== null}
+                            className={`transition-colors ${isSpeaking === idx ? 'text-brand animate-pulse' : 'text-brand hover:text-brand-hover'}`}
                             title="Speak Message"
                           >
-                            <Volume2 size={14} />
+                            {isSpeaking === idx ? <Loader2 size={14} className="animate-spin" /> : <Volume2 size={14} />}
                           </button>
                           <button 
                             onClick={() => handleCopy(msg.text, idx)}
@@ -1326,7 +1677,7 @@ export default function App() {
                   onChange={e => setChatInput(e.target.value)}
                   onKeyPress={e => e.key === 'Enter' && handleSendMessage()}
                   placeholder={isRecording ? "Listening..." : "Ask me anything..."}
-                  className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm outline-none focus:border-brand transition-colors"
+                  className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all"
                 />
                 <button 
                   onClick={() => handleSendMessage()}
@@ -1391,7 +1742,23 @@ export default function App() {
       </section>
 
       {/* Footer */}
-      <footer className="py-10 px-6 border-t border-white/5 text-center text-zinc-500 text-sm">
+      <footer className="py-12 px-6 border-t border-white/5 text-center text-zinc-500 text-sm">
+        <div className="flex justify-center gap-6 mb-8">
+          {[
+            { icon: <Facebook size={20} />, href: "#", label: "Facebook" },
+            { icon: <Instagram size={20} />, href: "#", label: "Instagram" },
+            { icon: <Linkedin size={20} />, href: "#", label: "LinkedIn" }
+          ].map((social, i) => (
+            <a 
+              key={i}
+              href={social.href}
+              className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand hover:text-black transition-all duration-300 border border-white/10"
+              aria-label={social.label}
+            >
+              {social.icon}
+            </a>
+          ))}
+        </div>
         <p>
           &copy; 2026 Digital Marketing & Branding by <span className="text-brand font-bold">Rahmatullah Sakib</span> | All Rights Reserved.
         </p>
